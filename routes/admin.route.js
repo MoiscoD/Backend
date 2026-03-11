@@ -4,23 +4,6 @@ const router = express.Router()
 const { addProduct, allProduct, deleteProduct, editProduct, updateProduct } = require("../controllers/product.controller")
 const { registerUser, landingPage } = require("../controllers/user.controller")
 
-const url = [
-  {
-    firstname: "David",
-    lastname: "SQI",
-    age: 20,
-  },
-  {
-    firstname: "Moses",
-    lastname: "SQI",
-    age: 22,
-  },
-  {
-    firstname: "Michael",
-    lastname: "SQI",
-    age: 25,
-  },
-];
 
 router.get("/", landingPage);
 
