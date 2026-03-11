@@ -1,8 +1,4 @@
 const mongoose = require("mongoose");
-<<<<<<< HEAD
-=======
-
->>>>>>> c852505f961d5f9b107d344703248d8e61897c89
 const productSchema = mongoose.Schema({
   product_name: { type: String, required: true },
   product_desc: { type: String, required: true },
@@ -13,8 +9,4 @@ const productSchema = mongoose.Schema({
 });
 
 const productModel = mongoose.model("products", productSchema);
-<<<<<<< HEAD
-=======
-
->>>>>>> c852505f961d5f9b107d344703248d8e61897c89
 module.exports = productModel
