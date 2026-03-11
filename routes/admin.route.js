@@ -1,6 +1,7 @@
 const express = require("express")
 const router = express.Router()
 
+<<<<<<< HEAD
 const userModel = require("../models/user.model")
 const productModel = require("../models/product.model")
 
@@ -9,6 +10,30 @@ router.get("/", (request, response) => {
   // response.send(url)
   response.sendFile(`${__dirname}/index.html`);
 });
+=======
+const { addProduct, allProduct, deleteProduct, editProduct, updateProduct } = require("../controllers/product.controller")
+const { registerUser, landingPage } = require("../controllers/user.controller")
+
+const url = [
+  {
+    firstname: "David",
+    lastname: "SQI",
+    age: 20,
+  },
+  {
+    firstname: "Moses",
+    lastname: "SQI",
+    age: 22,
+  },
+  {
+    firstname: "Michael",
+    lastname: "SQI",
+    age: 25,
+  },
+];
+
+router.get("/", landingPage);
+>>>>>>> c852505f961d5f9b107d344703248d8e61897c89
 
 router.get("/user", (req, res) => {
   res.send(url);
@@ -30,6 +55,7 @@ router.get("/services", (req, res) => {
   res.render("services");
 });
 
+<<<<<<< HEAD
 router.get("/dashboard", (req, res) => {
   res.render("dashboard", { name: "Petertechy", gender: "male", allStudents });
 });
@@ -56,11 +82,15 @@ router.post("/register", (req, res) => {
 });
 
 //To add product
+=======
+router.post("/register", registerUser);
+>>>>>>> c852505f961d5f9b107d344703248d8e61897c89
 
 router.get("/add-product", (req, res) => {
   res.render("product");
 });
 
+<<<<<<< HEAD
 //To add user
 router.get("/add-user",(req, res) =>{
     res.render("signup")
@@ -141,3 +171,16 @@ router.post("/update-product/:id", (req,res)=>{
 })
 
 module.exports = router
+=======
+router.post("/product", addProduct);
+
+router.get("/all-product", allProduct);
+
+router.post("/delete/:id", deleteProduct);
+
+router.get("/edit-product/:id", editProduct);
+
+router.post("/update-product/:id", updateProduct)
+
+module.exports = router
+>>>>>>> c852505f961d5f9b107d344703248d8e61897c89
