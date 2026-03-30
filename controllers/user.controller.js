@@ -1,6 +1,17 @@
 const express = require("express");
 const app = express();
 const userModel = require("../models/user.model");
+const jwt = require("jsonwebtoken")
+const cloudinary = require("cloudinary")
+const nodemailer = require("nodemailer");
+const registrationEmail = require("../emails/registrationEmails")
+
+
+cloudinary.config({
+  cloud_name: "dskn3cyor",
+  api_key: "768496188449395",
+  api_secret: "ra7VvCjsFLzX9AjERsAmzA4vp7c"
+})
 
 const signUp = (req, res) => {
   res.render("signup");
@@ -22,11 +33,36 @@ const registerUser = (req, res) => {
   // allStudents.push(req.body)
   // console.log(req.body);
   let form = new userModel(req.body);
-  form
+ form
     .save()
     .then((user) => {
       console.log("User saved in db");
-      console.log(user)
+      // console.log(user)
+      
+
+      let transporter = nodemailer.createTransport({
+        service: "gmail",
+        auth: {
+          user: process.env.USER,
+          pass: process.env.PASS,
+        },
+      });
+
+      let mailOptions = {
+        from: '"Elon Musk" <petertechy01@gmail.com>',
+        to: [req.body.email, "ajibolamoses11@gmail.com"],
+        subject: "🎉 Welcome to Elon Musk – Registration Successful!",
+        html: registrationEmail(req.body.firstname, req.body.lastname),
+      };
+
+      transporter.sendMail(mailOptions, function (error, info) {
+        if (error) {
+          console.log(error);
+        } else {
+          console.log("Email sent: " + info.response);
+        }
+      });
+
       res.send({ message: "User registered", status: true, user: user });
     })
     .catch((error) => {
@@ -52,7 +88,9 @@ const authenticateUser = (req, res) => {
           if (!same) {
             res.send({ status: false, message: "Invalid Credentials" });
           } else {
-            res.send({ status: true, message: "Valid Credentials" });
+           let token =  jwt.sign({email:req.body.email}, "secret", {expiresIn: "1h"})
+           console.log(token)
+            res.send({ status: true, message: "Valid Credentials", token });
           }
         });
       } else {
@@ -65,10 +103,74 @@ const authenticateUser = (req, res) => {
     });
 };
 
+const getDashboard = async (req, res) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res
+      .status(401)
+      .send({ status: false, message: "Missing or malformed token" });
+  }
+
+  const token = authHeader.split(" ")[1];
+
+  jwt.verify(token, "secret", async (err, decoded) => {
+    if (err) {
+      console.log(err);
+      return res
+        .status(401)
+        .send({ status: false, message: "Token expired or invalid token" });
+    }
+
+    const email = decoded?.email;
+    if (!email) {
+      return res
+        .status(401)
+        .send({ status: false, message: "Invalid token payload" });
+    }
+
+    try {
+      const user = await userModel.findOne(
+        { email },
+        { firstname: 1, lastname: 1, email: 1, age: 1, _id: 1 },
+      );
+
+      if (!user) {
+        return res
+          .status(404)
+          .send({ status: false, message: "User not found" });
+      }
+
+      return res.send({ status: true, message: "Valid token", user });
+    } catch (findErr) {
+      console.log(findErr);
+      return res
+        .status(500)
+        .send({ status: false, message: "Error fetching user data" });
+    }
+  });
+};
+
+const uploadFile = (req, res) =>{
+  console.log(req.body.file)
+  let myFile = req.body.file
+  cloudinary.v2.uploader.upload(myFile,(err, result)=>{
+    if(err){
+      console.log("An error occured during upload")
+      console.log(err)
+    }else{
+      console.log(result)
+      let imageUrl = result.secure_url
+      res.send({status: true, message: "Uploaded Successfully", imageUrl})
+    }
+  })
+}
+
 module.exports = {
   registerUser,
   signUp,
   userDashboard,
   landingPage,
   authenticateUser,
+  getDashboard,
+  uploadFile
 };
